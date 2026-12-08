@@ -2,26 +2,30 @@ from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
-from rest_framework_simplejwt.views import TokenObtainPairView
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from django.contrib.auth import get_user_model
 
 from account.serializers.auth import (
-    RegisterSerializer,
     CustomTokenObtainPairSerializer,
+    PasswordAwareRefreshSerializer,
     ProfileSerializer,
     ChangePasswordSerializer,
 )
 
 User = get_user_model()
 
-class RegisterView(generics.CreateAPIView):
-    queryset = User.objects.all()
-    permission_classes = (AllowAny,)
-    serializer_class = RegisterSerializer
-
 class CustomLoginView(TokenObtainPairView):
     serializer_class = CustomTokenObtainPairSerializer
     permission_classes = [AllowAny]
+
+    def finalize_response(self, request, response, *args, **kwargs):
+        response = super().finalize_response(request, response, *args, **kwargs)
+        response['Cache-Control'] = 'no-store, private'
+        return response
+
+
+class CustomRefreshView(TokenRefreshView):
+    serializer_class = PasswordAwareRefreshSerializer
 
 
 class ProfileView(generics.RetrieveUpdateAPIView):

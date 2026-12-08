@@ -1,11 +1,20 @@
 import React, { createContext, useState, useEffect, useContext } from 'react';
-import { login as apiLogin, registerUser as apiRegister, logout as apiLogout } from '../api/account';
+import { login as apiLogin, logout as apiLogout, refreshSession } from '../api/account';
 import { getProfile } from '../api/profile';
 import { jwtDecode } from "jwt-decode";
 import { message } from 'antd';
 
 
 const AuthContext = createContext(null);
+
+function readAccessToken(token) {
+    try {
+        const decoded = token ? jwtDecode(token) : null;
+        return decoded?.exp > Date.now() / 1000 ? decoded : null;
+    } catch {
+        return null;
+    }
+}
 
 export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
@@ -22,63 +31,50 @@ export const AuthProvider = ({ children }) => {
     };
 
     useEffect(() => {
-        const token = localStorage.getItem('access_token');
-        if (token) {
+        let cancelled = false;
+        async function restore() {
             try {
-                const decoded = jwtDecode(token);
-                const currentTime = Date.now() / 1000;
-                if (decoded.exp < currentTime) {
-                    apiLogout();
-                    setUser(null);
-                    setLoading(false);
-                } else {
-                    setUser(decoded);
-                    fetchUserProfile(decoded).finally(() => setLoading(false));
+                let decoded = readAccessToken(localStorage.getItem('access_token'));
+                const refresh = localStorage.getItem('refresh_token');
+                if (!decoded && refresh) {
+                    const response = await refreshSession(refresh);
+                    if (cancelled) return;
+                    decoded = readAccessToken(response.data.access);
+                    if (decoded) localStorage.setItem('access_token', response.data.access);
+                }
+                if (!decoded) {
+                    if (!cancelled) apiLogout();
                     return;
                 }
+                const profile = await getProfile().catch(error => {
+                    if ([401, 403].includes(error.response?.status)) throw error;
+                    return {};
+                });
+                if (!cancelled) setUser({ ...decoded, ...profile });
             } catch (error) {
-                console.error("Invalid token", error);
-                apiLogout();
-                setUser(null);
+                if (!cancelled && [401, 403].includes(error.response?.status)) apiLogout();
+            } finally {
+                if (!cancelled) setLoading(false);
             }
         }
-        setLoading(false);
+        restore();
+        return () => { cancelled = true; };
     }, []);
 
     const login = async (credentials) => {
-        try {
-            const response = await apiLogin(credentials);
-            const { access, refresh } = response.data;
-            localStorage.setItem('access_token', access);
-            localStorage.setItem('refresh_token', refresh);
-            const decoded = jwtDecode(access);
-            setUser(decoded);
-            fetchUserProfile(decoded);
-            message.success('Login successful');
-            return true;
-        } catch (error) {
-            console.error("Login failed", error);
-            const errorMsg = error.response?.data?.detail || 'Login failed';
-            message.error(errorMsg);
-            return false;
-        }
+        const response = await apiLogin(credentials);
+        const { access, refresh } = response.data;
+        const decoded = jwtDecode(access);
+        localStorage.setItem('access_token', access);
+        localStorage.setItem('refresh_token', refresh);
+        setUser(decoded);
+        void fetchUserProfile(decoded);
     };
 
-    const register = async (userData) => {
-        try {
-            await apiRegister(userData);
-            message.success('Registration successful. Please login.');
-            return true;
-        } catch (error) {
-            console.error("Registration failed", error);
-            throw error;
-        }
-    };
-
-    const logout = () => {
+    const logout = (options) => {
         apiLogout();
         setUser(null);
-        message.info('Logged out');
+        if (!options?.silent) message.info('Logged out');
     };
 
     const refreshProfile = async () => {
@@ -91,7 +87,7 @@ export const AuthProvider = ({ children }) => {
     };
 
     return (
-        <AuthContext.Provider value={{ user, login, register, logout, loading, refreshProfile }}>
+        <AuthContext.Provider value={{ user, login, logout, loading, refreshProfile }}>
             {!loading && children}
         </AuthContext.Provider>
     );

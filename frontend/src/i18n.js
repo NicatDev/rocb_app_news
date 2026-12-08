@@ -1,3 +1,4 @@
+import authStrings from './authStrings';
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
@@ -952,6 +953,12 @@ const resources = {
         }
     }
 };
+
+for (const [key, labels] of Object.entries(authStrings)) {
+    ['en', 'ru', 'az'].forEach((language, index) => {
+        resources[language].translation['auth_' + key] = labels[index];
+    });
+}
 
 i18n
     .use(LanguageDetector)

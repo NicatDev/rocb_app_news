@@ -218,7 +218,12 @@ REST_FRAMEWORK = {
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(minutes=60),
     'REFRESH_TOKEN_LIFETIME': timedelta(days=1),
+    'CHECK_REVOKE_TOKEN': True,
 }
+
+PASSWORD_RESET_TIMEOUT = 1800
+EMAIL_TIMEOUT = 10
+AUTH_TRUSTED_PROXIES = [value.strip() for value in os.environ.get('AUTH_TRUSTED_PROXIES', '').split(',') if value.strip()]
 
 # CORS
 CORS_ALLOW_ALL_ORIGINS = False

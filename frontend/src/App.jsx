@@ -1,7 +1,8 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Login from './pages/auth/Login/index';
 import Register from './pages/auth/Register/index';
+import { ForgotPassword, ResetPassword } from './pages/auth/PasswordRecovery';
 import { useAuth } from './context/AuthContext';
 import MainLayout from './components/layout/MainLayout';
 import News from './pages/News';
@@ -11,8 +12,9 @@ import { Layout } from 'antd';
 
 const ProtectedRoute = ({ children }) => {
   const { user, loading } = useAuth();
+  const { pathname, search } = useLocation();
   if (loading) return <div>Loading...</div>;
-  if (!user) return <Navigate to="/login" />;
+  if (!user) return <Navigate to="/login" replace state={{ from: pathname + search }} />;
   return children;
 };
 
@@ -33,6 +35,8 @@ function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
 
         {/* Main Layout wraps both public and protected routes */}
         <Route element={<MainLayout />}>

@@ -2,33 +2,25 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
-from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from rest_framework.exceptions import AuthenticationFailed
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer, TokenRefreshSerializer
+from rest_framework_simplejwt.settings import api_settings
+from rest_framework_simplejwt.utils import get_md5_hash_password
+from django.utils.crypto import constant_time_compare
 
 from dashboard.models import RTCProfile
 
 User = get_user_model()
 
-class RegisterSerializer(serializers.ModelSerializer):
-    password = serializers.CharField(write_only=True)
-
-    class Meta:
-        model = User
-        fields = ('id', 'username', 'email', 'password', 'first_name', 'last_name', 'company', 'phone_number', 'field')
-
-    def create(self, validated_data):
-        user = User.objects.create_user(
-            username=validated_data['username'],
-            email=validated_data.get('email', ''),
-            password=validated_data['password'],
-            first_name=validated_data.get('first_name', ''),
-            last_name=validated_data.get('last_name', ''),
-            company=validated_data.get('company', ''),
-            phone_number=validated_data.get('phone_number', ''),
-            field=validated_data.get('field', ''),
-        )
-        return user
-
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
+    def validate(self, attrs):
+        identifier = attrs[self.username_field]
+        if '@' in identifier and not User.objects.filter(username=identifier).exists():
+            matches = list(User.objects.filter(email__iexact=identifier).values_list('username', flat=True)[:2])
+            if len(matches) == 1:
+                attrs[self.username_field] = matches[0]
+        return super().validate(attrs)
+
     @classmethod
     def get_token(cls, user):
         token = super().get_token(user)
@@ -36,9 +28,19 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
         # Add custom claims
         token['username'] = user.username
         token['email'] = user.email
-        token['is_rtc_owner'] = hasattr(user, 'rtc_profile')
+        token['is_rtc_owner'] = RTCProfile.objects.filter(owner=user).exists()
         
         return token
+
+
+class PasswordAwareRefreshSerializer(TokenRefreshSerializer):
+    def validate(self, attrs):
+        token = self.token_class(attrs['refresh'])
+        user = User.objects.filter(**{api_settings.USER_ID_FIELD: token.get(api_settings.USER_ID_CLAIM)}).first()
+        fingerprint = token.get(api_settings.REVOKE_TOKEN_CLAIM, '')
+        if not user or not user.is_active or not constant_time_compare(fingerprint, get_md5_hash_password(user.password)):
+            raise AuthenticationFailed('Please sign in again.', code='session_expired')
+        return super().validate(attrs)
 
 
 class UserRTCSerializer(serializers.ModelSerializer):

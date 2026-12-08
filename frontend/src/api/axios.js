@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-    baseURL: 'https://app.rocbeurope.org/api/v1/',
+    baseURL: (import.meta.env.VITE_API_BASE_URL || 'https://app.rocbeurope.org/api/v1/').replace(/\/?$/, '/'),
     headers: {
         'Content-Type': 'application/json',
     },
@@ -13,7 +13,7 @@ api.interceptors.request.use(
             delete config.headers['Content-Type'];
         }
         const token = localStorage.getItem('access_token');
-        if (token) {
+        if (token && !config.skipAuth) {
             config.headers.Authorization = `Bearer ${token}`;
         }
         const language = localStorage.getItem('i18nextLng') || 'en';
@@ -27,13 +27,13 @@ api.interceptors.response.use(
     (response) => response,
     async (error) => {
         const originalRequest = error.config;
-        if (error.response.status === 401 && !originalRequest._retry) {
+        if (error.response?.status === 401 && originalRequest && !originalRequest.skipAuth && !originalRequest._retry && localStorage.getItem('refresh_token')) {
             originalRequest._retry = true;
             try {
                 const refreshToken = localStorage.getItem('refresh_token');
-                const response = await axios.post('https://app.rocbeurope.org/api/v1/auth/login/refresh/', {
+                const response = await api.post('auth/login/refresh/', {
                     refresh: refreshToken,
-                });
+                }, { skipAuth: true, timeout: 25000 });
                 const { access } = response.data;
                 localStorage.setItem('access_token', access);
                 originalRequest.headers.Authorization = `Bearer ${access}`;
