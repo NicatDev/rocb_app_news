@@ -59,7 +59,7 @@ class PublicNewsViewSet(viewsets.ReadOnlyModelViewSet):
     def get_queryset(self):
         return (
             News.objects.filter(status='PUBLIC')
-            .select_related('rtc')
+            .select_related('rtc', 'video')
             .prefetch_related('extra_images', 'sections')
             .annotate(
                 effective_published_at=Coalesce(
@@ -99,7 +99,7 @@ class MainSiteGlobalNewsViewSet(viewsets.ReadOnlyModelViewSet):
     def get_queryset(self):
         return (
             News.objects.filter(status='PUBLIC')
-            .select_related('rtc')
+            .select_related('rtc', 'video')
             .prefetch_related('extra_images', 'sections')
             .annotate(
                 effective_published_at=Coalesce(

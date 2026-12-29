@@ -1,0 +1,86 @@
+.cover {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: #0b1220;
+    cursor: pointer;
+    overflow: hidden;
+
+    img,
+    video {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        pointer-events: none;
+    }
+
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: rgba(11, 18, 32, 0.22);
+        transition: background 0.3s ease;
+    }
+
+    &:hover::after {
+        background: rgba(11, 18, 32, 0.36);
+    }
+
+    &:focus-visible {
+        outline: 3px solid #1890ff;
+        outline-offset: 2px;
+    }
+}
+
+.inline {
+    aspect-ratio: 16 / 9;
+    height: auto;
+}
+
+.play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: #1890ff;
+    color: #fff;
+    font-size: 30px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    transform: translate(-50%, -50%);
+    transition: transform 0.25s ease, background 0.25s ease;
+
+    .cover:hover & {
+        background: #096dd9;
+        transform: translate(-50%, -50%) scale(1.08);
+    }
+
+    .inline & {
+        width: 80px;
+        height: 80px;
+        font-size: 38px;
+    }
+}
+
+.loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 16 / 9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .play,
+    .cover::after {
+        transition: none;
+    }
+}

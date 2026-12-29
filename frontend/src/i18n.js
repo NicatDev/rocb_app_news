@@ -1,4 +1,5 @@
 import authStrings from './authStrings';
+import videoStrings from './videoStrings';
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
@@ -957,6 +958,11 @@ const resources = {
 for (const [key, labels] of Object.entries(authStrings)) {
     ['en', 'ru', 'az'].forEach((language, index) => {
         resources[language].translation['auth_' + key] = labels[index];
+    });
+}
+for (const [key, labels] of Object.entries(videoStrings)) {
+    ['en', 'ru', 'az'].forEach((language, index) => {
+        resources[language].translation['video_' + key] = labels[index];
     });
 }
 

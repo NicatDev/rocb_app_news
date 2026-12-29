@@ -1,0 +1,101 @@
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.panel {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 16px;
+    border: 1px solid #d9d9d9;
+    border-radius: 8px;
+}
+
+.media {
+    display: flex;
+    gap: 16px;
+    width: 100%;
+}
+
+.preview {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    max-height: 260px;
+    border-radius: 6px;
+    background: #000;
+}
+
+.poster {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 200px;
+
+    img {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+        border-radius: 6px;
+    }
+
+    button {
+        height: auto;
+        white-space: normal;
+    }
+}
+
+.name {
+    overflow-wrap: anywhere;
+    font-weight: 500;
+}
+
+.status {
+    min-height: 22px;
+    color: #595959;
+    font-variant-numeric: tabular-nums;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.dropIcon {
+    font-size: 32px;
+    color: #1890ff;
+}
+
+.dropTitle {
+    margin-top: 8px;
+    font-weight: 500;
+}
+
+.hint {
+    color: #595959;
+    font-size: 13px;
+}
+
+.cover {
+    padding: 12px 16px;
+    border-radius: 8px;
+    background: #f0f7ff;
+
+    .hint {
+        margin: 4px 0 0 24px;
+    }
+}
+
+@media (max-width: 576px) {
+    .media {
+        flex-direction: column;
+    }
+
+    .poster {
+        width: 100%;
+    }
+}

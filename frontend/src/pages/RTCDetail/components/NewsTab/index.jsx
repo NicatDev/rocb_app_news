@@ -7,6 +7,7 @@ import dayjs from 'dayjs';
 import styles from './style.module.scss';
 import { getRTCNews } from '../../../../api/dashboard';
 import useDebounce from '../../../../hooks/useDebounce';
+import NewsVideoCover from '../../../../components/common/NewsVideoCover';
 
 const { Title, Paragraph, Text } = Typography;
 const { Search } = Input;
@@ -121,8 +122,10 @@ const NewsTab = ({ rtc, isActive }) => {
                                         <a onClick={() => navigateToDetail(item)}>{item.title}</a>
                                     </Title>
 
-                                    <div className={styles.imageContainer} onClick={() => navigateToDetail(item)}>
-                                        {item.image ? (
+                                    <div className={styles.imageContainer} onClick={item.video?.use_as_cover ? undefined : () => navigateToDetail(item)}>
+                                        {item.video?.use_as_cover ? (
+                                            <NewsVideoCover video={item.video} fallbackImage={item.image} title={item.title} />
+                                        ) : item.image ? (
                                             <img src={item.image} alt={item.title} />
                                         ) : (
                                             <div className={styles.placeholderImage}>

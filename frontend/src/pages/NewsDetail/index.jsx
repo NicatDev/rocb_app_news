@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { Typography, Spin, Button, Divider, Carousel, Image } from 'antd';
 import { useTranslation } from 'react-i18next';
@@ -14,6 +14,9 @@ import dayjs from 'dayjs';
 import styles from './style.module.scss';
 import { getPublicNewsDetail } from '../../api/dashboard';
 import { looksLikeHtml, prepareRichHtmlForDisplay } from '../../utils/richText';
+import NewsVideoCover from '../../components/common/NewsVideoCover';
+
+const NewsVideoPlayer = lazy(() => import('../../components/common/NewsVideoPlayer'));
 
 const { Title, Paragraph, Text } = Typography;
 
@@ -136,7 +139,11 @@ const NewsDetail = () => {
                     <Paragraph className={styles.summary}>{news.summary}</Paragraph>
                 )}
 
-                {news.image && (
+                {news.video?.use_as_cover ? (
+                    <div className={styles.featuredImage}>
+                        <NewsVideoCover key={news.slug} video={news.video} fallbackImage={news.image} title={news.title} inline />
+                    </div>
+                ) : news.image && (
                     <div className={styles.featuredImage}>
                         <img src={news.image} alt={news.title} />
                     </div>
@@ -183,6 +190,14 @@ const NewsDetail = () => {
                             </div>
                         ))}
                     </div>
+                )}
+
+                {news.video && !news.video.use_as_cover && (
+                    <section className={styles.videoSection} aria-label={t('video_label')}>
+                        <Suspense fallback={<Spin />}>
+                            <NewsVideoPlayer video={news.video} />
+                        </Suspense>
+                    </section>
                 )}
 
                 {news.extra_images?.length === 1 && (

@@ -1,0 +1,33 @@
+{% load static %}
+<div class="nv" data-news-video data-url="{{ upload_url }}" data-max-bytes="{{ max_bytes }}">
+  {% include "django/forms/widgets/input.html" %}
+
+  {% if video %}
+  <div class="nv-current">
+    <video controls preload="metadata" playsinline {% if video.poster %}poster="{{ video.poster.url }}"{% endif %} src="{{ video.file.url }}"></video>
+    <p class="nv-name">{{ video.original_name }} · {{ video.size|filesizeformat }}</p>
+  </div>
+  {% endif %}
+
+  <label class="nv-drop">
+    <input type="file" accept="{{ accept }}" data-nv-file>
+    <strong>{% if video %}Replace the video{% else %}Choose a video{% endif %}</strong>
+    <span>or drop it here. MP4, MOV or WebM, up to {{ max_bytes|filesizeformat }}.</span>
+  </label>
+
+  <div class="nv-panel" data-nv-panel hidden>
+    <video controls muted playsinline data-nv-preview hidden></video>
+    <button type="button" class="button" data-nv-frame hidden>Use this frame as the preview picture</button>
+    <div class="nv-row"><span class="nv-name" data-nv-name></span><b data-nv-percent>0%</b></div>
+    <div class="nv-bar" role="progressbar" aria-label="Video upload" aria-valuemin="0" aria-valuemax="100"><i data-nv-bar></i></div>
+    <p class="nv-status" data-nv-status role="status"></p>
+    <p class="nv-warning" data-nv-warning hidden></p>
+    <div class="nv-actions">
+      <button type="button" class="button" data-nv-pause hidden>Pause</button>
+      <button type="button" class="button" data-nv-resume hidden>Continue</button>
+      <button type="button" class="button" data-nv-cancel hidden>Remove</button>
+    </div>
+  </div>
+</div>
+<link rel="stylesheet" href="{% static 'news_media/admin-video.css' %}">
+<script type="module" src="{% static 'news_media/admin-video.js' %}"></script>

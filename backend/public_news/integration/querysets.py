@@ -10,7 +10,7 @@ def base_public_news_queryset():
     """PUBLIC news ordered for main-site integration lists."""
     return (
         News.objects.filter(status='PUBLIC')
-        .select_related('rtc')
+        .select_related('rtc', 'video')
         .prefetch_related('extra_images', 'sections')
         .annotate(
             effective_published_at=Coalesce(

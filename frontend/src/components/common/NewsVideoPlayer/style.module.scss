@@ -1,0 +1,26 @@
+.player {
+    --plyr-color-main: #1890ff;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #0b1220;
+
+    video {
+        max-height: 75vh;
+    }
+}
+
+.error {
+    aspect-ratio: 16 / 9;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+    color: #fff;
+
+    a {
+        color: #69b1ff;
+        text-decoration: underline;
+    }
+}

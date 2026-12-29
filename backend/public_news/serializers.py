@@ -6,12 +6,14 @@ from dashboard.serializers import (
     NewsImageSerializer,
     _absolute_file_field_url,
     serialize_news_sections_ordered,
+    serialize_news_video,
 )
 
 
 class PublicNewsSerializer(serializers.ModelSerializer):
     rtc_name = serializers.CharField(source='rtc.name', read_only=True, default=None)
     is_global = serializers.SerializerMethodField()
+    video = serializers.SerializerMethodField()
     extra_images = NewsImageSerializer(many=True, read_only=True)
     sections = serializers.SerializerMethodField()
 
@@ -24,6 +26,7 @@ class PublicNewsSerializer(serializers.ModelSerializer):
             'summary',
             'content',
             'image',
+            'video',
             'rtc',
             'rtc_name',
             'is_global',
@@ -37,6 +40,9 @@ class PublicNewsSerializer(serializers.ModelSerializer):
 
     def get_is_global(self, obj):
         return obj.rtc is None
+
+    def get_video(self, obj):
+        return serialize_news_video(obj)
 
     def get_sections(self, obj):
         return serialize_news_sections_ordered(obj)

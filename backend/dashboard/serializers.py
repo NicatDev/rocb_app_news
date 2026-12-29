@@ -135,7 +135,23 @@ class NewsImageSerializer(serializers.ModelSerializer):
         return _absolute_file_field_url(obj.image) if obj.image else None
 
 
+def serialize_news_video(news) -> Optional[dict]:
+    """Video block shared by every news API, or None when the article has no video."""
+    video = getattr(news, 'video', None)
+    if video is None or not video.file:
+        return None
+    return {
+        'url': _absolute_file_field_url(video.file),
+        'poster': _absolute_file_field_url(video.poster),
+        'content_type': video.content_type or 'video/mp4',
+        'name': video.original_name,
+        'size': video.size,
+        'use_as_cover': video.use_as_cover,
+    }
+
+
 class NewsSerializer(serializers.ModelSerializer):
+    video = serializers.SerializerMethodField()
     extra_images = NewsImageSerializer(many=True, read_only=True)
     rtc_name = serializers.CharField(source='rtc.name', read_only=True, allow_null=True)
     sections = serializers.SerializerMethodField()
@@ -151,6 +167,7 @@ class NewsSerializer(serializers.ModelSerializer):
             'summary',
             'content',
             'image',
+            'video',
             'extra_images',
             'sections',
             'order',
@@ -160,6 +177,9 @@ class NewsSerializer(serializers.ModelSerializer):
             'updated_at',
         ]
         read_only_fields = ['rtc']
+
+    def get_video(self, obj):
+        return serialize_news_video(obj)
 
     def get_sections(self, obj):
         return serialize_news_sections_ordered(obj)
@@ -196,6 +216,7 @@ class RTCProfileDetailSerializer(serializers.ModelSerializer):
         model = RTCProfile
         fields = '__all__'
 class NewsIntegrationSerializer(serializers.ModelSerializer):
+    video = serializers.SerializerMethodField()
     extra_images = NewsImageSerializer(many=True, read_only=True)
     sections = serializers.SerializerMethodField()
 
@@ -208,6 +229,7 @@ class NewsIntegrationSerializer(serializers.ModelSerializer):
             'summary',
             'content',
             'image',
+            'video',
             'extra_images',
             'sections',
             'order',
@@ -215,6 +237,9 @@ class NewsIntegrationSerializer(serializers.ModelSerializer):
             'created_at',
             'updated_at',
         ]
+
+    def get_video(self, obj):
+        return serialize_news_video(obj)
 
     def get_sections(self, obj):
         return serialize_news_sections_ordered(obj)

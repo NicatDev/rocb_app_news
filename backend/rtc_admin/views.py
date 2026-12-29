@@ -14,9 +14,9 @@ from dashboard.serializers import (
     RTCEventSerializer,
     RTCProjectSerializer,
     GalleryImageSerializer,
-    NewsSerializer,
     NewsImageSerializer,
 )
+from news_media.serializers import NewsWithVideoSerializer
 from .permissions import IsRTCOwner
 
 class RTCAdminViewSet(viewsets.ModelViewSet):
@@ -69,7 +69,7 @@ class BaseRTCRelatedViewSet(viewsets.ModelViewSet):
 
 class NewsAdminViewSet(BaseRTCRelatedViewSet):
     queryset = News.objects.all()
-    serializer_class = NewsSerializer
+    serializer_class = NewsWithVideoSerializer
     model = News
     search_fields = ['title', 'summary', 'content']
     filterset_fields = ['status']
@@ -78,7 +78,7 @@ class NewsAdminViewSet(BaseRTCRelatedViewSet):
     def get_queryset(self):
         qs = super().get_queryset()
         return (
-            qs.prefetch_related('extra_images')
+            qs.select_related('video').prefetch_related('extra_images')
             .annotate(
                 effective_published_at=Coalesce(
                     Cast('news_date', DateTimeField()),

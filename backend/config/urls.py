@@ -16,6 +16,7 @@ urlpatterns = [
     path('api/v1/admin/', include('rtc_admin.urls')),
     path('api/v1/public/', include('public_news.urls')),
     path('api/v1/feed/', include('feed.urls')),
+    path('api/v1/news-video-uploads/', include('news_media.urls')),
     path('api/v1/rich-text/', include('config.urls_rich_text')),
     # path('api/v1/translate/', TranslateHtmlView.as_view(), name='openai_translate'),
 ]

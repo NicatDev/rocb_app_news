@@ -2,6 +2,9 @@ server {
     listen 307;
     server_name 46.62.155.59;
 
+    # Videos (up to 1 GB) arrive in chunks of at most 8 MB; the rest is room for images and documents.
+    client_max_body_size 50m;
+
     location = /favicon.ico { access_log off; log_not_found off; }
     
     location /static/ {

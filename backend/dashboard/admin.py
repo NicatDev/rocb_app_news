@@ -1,5 +1,7 @@
 from django.contrib import admin
 
+from news_media.admin import NewsVideoInline
+
 from .forms_admin import NewsAdminForm, NewsSectionInlineForm, RTCProfileAdminForm
 from .models import RTCProfile, RTCResource, RTCEvent, RTCProject, GalleryImage, News, NewsImage, NewsSection
 
@@ -75,4 +77,4 @@ class NewsAdmin(admin.ModelAdmin):
     list_filter = ('rtc', 'status')
     search_fields = ('title', 'summary', 'content')
     prepopulated_fields = {'slug': ('title',)}
-    inlines = [NewsImageInline]
+    inlines = [NewsVideoInline, NewsImageInline]

@@ -15,6 +15,7 @@ db.sqlite3-journal
 local_settings.py
 backend/media/
 backend/static/
+backend/upload_tmp/
 
 # Migrations (keep __init__.py)
 */migrations/00*.py

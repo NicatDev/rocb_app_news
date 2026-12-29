@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Modal, Form, Input, Upload, Alert, message, DatePicker } from 'antd';
 import { UploadOutlined, PlusOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
 import RichTextEditor from '../../../../components/common/RichTextEditor';
+import NewsVideoField from '../../../../components/common/NewsVideoField';
 
 const { TextArea } = Input;
 
@@ -14,12 +15,16 @@ const NewsModal = ({ visible, onCancel, onOk, initialValues, loading, serverErro
     const [galleryList, setGalleryList] = useState([]);
     const [removedExtraIds, setRemovedExtraIds] = useState([]);
     const [contentEditorKey, setContentEditorKey] = useState('news-content');
+    const [video, setVideo] = useState(null);
+    const [formKey, setFormKey] = useState(0);
+    const handleVideoChange = useCallback((next) => setVideo(next), []);
 
     useEffect(() => {
         if (!visible) return;
 
         setContentEditorKey(`news-content-${initialValues?.id ?? 'new'}-${Date.now()}`);
         setRemovedExtraIds([]);
+        setFormKey((key) => key + 1);
 
         if (initialValues) {
             form.setFieldsValue({
@@ -96,7 +101,25 @@ const NewsModal = ({ visible, onCancel, onOk, initialValues, loading, serverErro
         setGalleryList(nextList);
     };
 
+    const handleCancel = () => {
+        if (!video?.busy) {
+            onCancel();
+            return;
+        }
+        Modal.confirm({
+            title: t('video_close_title'),
+            content: t('video_close_text'),
+            okText: t('yes'),
+            cancelText: t('no'),
+            onOk: onCancel,
+        });
+    };
+
     const handleOk = () => {
+        if (video?.busy) {
+            message.warning(t('video_wait_for_upload'));
+            return;
+        }
         form.validateFields()
             .then((values) => {
                 const formData = new FormData();
@@ -112,6 +135,11 @@ const NewsModal = ({ visible, onCancel, onOk, initialValues, loading, serverErro
                 if (fileList.length > 0 && fileList[0].originFileObj) {
                     formData.append('image', fileList[0].originFileObj);
                 }
+
+                if (video?.uploadId) formData.append('video_upload', video.uploadId);
+                if (video?.uploadId && video.poster) formData.append('video_poster', video.poster);
+                if (video?.removed) formData.append('video_remove', 'true');
+                formData.append('video_use_as_cover', video?.useAsCover ? 'true' : 'false');
 
                 const newExtraFiles = galleryList
                     .filter((f) => f.originFileObj)
@@ -145,7 +173,8 @@ const NewsModal = ({ visible, onCancel, onOk, initialValues, loading, serverErro
             title={initialValues ? t('edit_news') : t('create_news')}
             open={visible}
             onOk={handleOk}
-            onCancel={onCancel}
+            onCancel={handleCancel}
+            destroyOnHidden
             confirmLoading={loading}
             width={800}
             focusable={{ trap: false }}
@@ -193,6 +222,10 @@ const NewsModal = ({ visible, onCancel, onOk, initialValues, loading, serverErro
                                 </div>
                             )}
                         </Upload>
+                    </Form.Item>
+
+                    <Form.Item label={t('video_label')}>
+                        <NewsVideoField key={formKey} current={initialValues?.video} onChange={handleVideoChange} />
                     </Form.Item>
 
                     <Form.Item

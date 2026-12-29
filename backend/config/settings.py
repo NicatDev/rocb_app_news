@@ -87,6 +87,7 @@ INSTALLED_APPS = [
     'feed',
     'rtc_admin',
     'public_news',
+    'news_media.apps.NewsMediaConfig',
 ]
 
 MIDDLEWARE = [
@@ -247,6 +248,14 @@ CSRF_TRUSTED_ORIGINS = [
 # File Upload Settings (40MB)
 DATA_UPLOAD_MAX_MEMORY_SIZE = 41943040
 FILE_UPLOAD_MAX_MEMORY_SIZE = 41943040
+
+# News video. Files arrive in small chunks, so these limits do not depend on the ones above.
+NEWS_VIDEO_MAX_BYTES = int(os.environ.get('NEWS_VIDEO_MAX_MB', '1024')) * 1024 * 1024
+NEWS_VIDEO_MAX_CHUNK_BYTES = 16 * 1024 * 1024
+NEWS_VIDEO_MIN_FREE_BYTES = 512 * 1024 * 1024  # always left free on the disk
+NEWS_VIDEO_UPLOAD_TTL_HOURS = 48  # unfinished uploads can be continued for this long
+# Same disk as media (finished files are moved, not copied) but not publicly served.
+NEWS_VIDEO_TMP_DIR = BASE_DIR / 'upload_tmp'
 
 # Absolute media URLs in public API JSON (main site / integrations)
 APP_PUBLIC_ORIGIN = os.environ.get('APP_PUBLIC_ORIGIN', 'https://app.rocbeurope.org')
