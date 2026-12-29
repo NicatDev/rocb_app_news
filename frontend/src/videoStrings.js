@@ -16,8 +16,30 @@ const videoStrings = {
         "Video yalnız xəbərin içində, mətndən sonra görünəcək. Üz şəkli olduğu kimi qalır."
     ],
     "poster": ["Preview picture", "Картинка до воспроизведения", "Videonun önizləmə şəkli"],
-    "use_frame": ["Use this frame as the preview picture", "Взять этот кадр для превью", "Bu kadrı önizləmə şəkli et"],
-    "frame_set": ["Preview picture updated", "Превью обновлено", "Önizləmə şəkli yeniləndi"],
+    "poster_hint": [
+        "People see this picture before they press play. Best size: 1280×720 (16:9), JPG, PNG or WebP, up to 10 MB.",
+        "Эту картинку видят до нажатия на воспроизведение. Лучший размер: 1280×720 (16:9), JPG, PNG или WebP, до 10 МБ.",
+        "Play basılana qədər bu şəkil görünür. Ən yaxşı ölçü: 1280×720 (16:9), JPG, PNG və ya WebP, 10 MB-a qədər."
+    ],
+    "poster_upload": ["Upload my own picture", "Загрузить свою картинку", "Öz şəklimi yüklə"],
+    "poster_reset": ["Undo", "Отменить", "Geri qaytar"],
+    "poster_none": ["No picture yet", "Картинки пока нет", "Hələ şəkil yoxdur"],
+    "poster_source_auto": ["Taken from the video automatically", "Взято из видео автоматически", "Videodan avtomatik götürülüb"],
+    "poster_source_frame": ["Taken from the video at {{time}}", "Кадр из видео: {{time}}", "Videonun {{time}} anından götürülüb"],
+    "poster_source_own": ["Your picture: {{name}}", "Ваша картинка: {{name}}", "Sizin şəkil: {{name}}"],
+    "poster_source_saved": ["Current picture", "Текущая картинка", "Hazırkı şəkil"],
+    "poster_bad_file": [
+        "Please choose a JPG, PNG or WebP picture up to 10 MB.",
+        "Выберите картинку JPG, PNG или WebP до 10 МБ.",
+        "10 MB-a qədər JPG, PNG və ya WebP şəkil seçin."
+    ],
+    "use_frame": ["Use the current moment as the preview picture", "Взять текущий момент для превью", "Videonun bu anını önizləmə şəkli et"],
+    "use_frame_hint": [
+        "Pause the video at the moment you like, then press the button.",
+        "Остановите видео на нужном моменте и нажмите кнопку.",
+        "Videonu istədiyiniz anda dayandırın, sonra düyməni basın."
+    ],
+    "frame_set": ["The preview picture below was changed", "Картинка ниже обновлена", "Aşağıdakı önizləmə şəkli dəyişdi"],
     "frame_failed": ["This frame could not be read", "Не удалось получить кадр", "Bu kadrı götürmək olmadı"],
     "pause": ["Pause", "Пауза", "Dayandır"],
     "resume": ["Continue", "Продолжить", "Davam et"],

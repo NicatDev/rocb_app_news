@@ -20,7 +20,7 @@ class Migration(migrations.Migration):
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
                 ('file', models.FileField(max_length=255, upload_to='news_videos/', verbose_name='Video file')),
-                ('poster', models.ImageField(blank=True, help_text='The still picture people see before pressing play. Taken from the video automatically; upload your own to replace it.', null=True, upload_to='news_videos/posters/', verbose_name='Preview picture')),
+                ('poster', models.ImageField(blank=True, help_text='The still picture people see before pressing play. Taken from the video automatically; choose your own file to replace it.', null=True, upload_to='news_videos/posters/', verbose_name='Preview picture')),
                 ('use_as_cover', models.BooleanField(default=False, help_text='On: people see the video with a play button instead of the cover image, in the news list and at the top of the article. Off: the video appears only inside the article, below the text.', verbose_name='Show this video as the news cover')),
                 ('original_name', models.CharField(blank=True, max_length=255)),
                 ('content_type', models.CharField(blank=True, max_length=50)),

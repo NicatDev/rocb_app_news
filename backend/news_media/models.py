@@ -21,7 +21,7 @@ class NewsVideo(models.Model):
         blank=True,
         null=True,
         help_text='The still picture people see before pressing play. '
-                  'Taken from the video automatically; upload your own to replace it.',
+                  'Taken from the video automatically; choose your own file to replace it.',
     )
     use_as_cover = models.BooleanField(
         'Show this video as the news cover',

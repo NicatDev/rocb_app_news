@@ -14,15 +14,7 @@
     border-radius: 8px;
 }
 
-.media {
-    display: flex;
-    gap: 16px;
-    width: 100%;
-}
-
 .preview {
-    flex: 1;
-    min-width: 0;
     width: 100%;
     max-height: 260px;
     border-radius: 6px;
@@ -31,21 +23,38 @@
 
 .poster {
     display: flex;
-    flex-direction: column;
-    gap: 8px;
-    width: 200px;
+    gap: 16px;
+    padding: 16px;
+    border: 1px solid #d9d9d9;
+    border-radius: 8px;
+}
+
+.posterImage {
+    display: flex;
+    flex: 0 0 240px;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-start;
+    aspect-ratio: 16 / 9;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #f0f0f0;
+    color: #8c8c8c;
+    font-size: 32px;
 
     img {
         width: 100%;
-        aspect-ratio: 16 / 9;
+        height: 100%;
         object-fit: cover;
-        border-radius: 6px;
     }
+}
 
-    button {
-        height: auto;
-        white-space: normal;
-    }
+.posterInfo {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
 }
 
 .name {
@@ -91,11 +100,12 @@
 }
 
 @media (max-width: 576px) {
-    .media {
+    .poster {
         flex-direction: column;
     }
 
-    .poster {
+    .posterImage {
+        flex: none;
         width: 100%;
     }
 }

@@ -1,10 +1,11 @@
 {% load static %}
-<div class="nv" data-news-video data-url="{{ upload_url }}" data-max-bytes="{{ max_bytes }}">
+<div class="nv" data-news-video data-url="{{ upload_url }}" data-max-bytes="{{ max_bytes }}"{% if video.poster %} data-poster="{{ video.poster.url }}"{% endif %}>
   {% include "django/forms/widgets/input.html" %}
 
   {% if video %}
   <div class="nv-current">
     <video controls preload="metadata" playsinline {% if video.poster %}poster="{{ video.poster.url }}"{% endif %} src="{{ video.file.url }}"></video>
+    <button type="button" class="button" data-nv-frame>Use the current moment as the preview picture</button>
     <p class="nv-name">{{ video.original_name }} · {{ video.size|filesizeformat }}</p>
   </div>
   {% endif %}
@@ -17,7 +18,7 @@
 
   <div class="nv-panel" data-nv-panel hidden>
     <video controls muted playsinline data-nv-preview hidden></video>
-    <button type="button" class="button" data-nv-frame hidden>Use this frame as the preview picture</button>
+    <button type="button" class="button" data-nv-frame hidden>Use the current moment as the preview picture</button>
     <div class="nv-row"><span class="nv-name" data-nv-name></span><b data-nv-percent>0%</b></div>
     <div class="nv-bar" role="progressbar" aria-label="Video upload" aria-valuemin="0" aria-valuemax="100"><i data-nv-bar></i></div>
     <p class="nv-status" data-nv-status role="status"></p>

@@ -45,11 +45,28 @@ function setup(root) {
         show($('cancel'), next !== 'processing');
     }
 
+    // Show the chosen preview picture next to its field; the saved one is there at the start.
+    const savedPoster = root.dataset.poster;
+    const posterImage = document.createElement('img');
+    posterImage.className = 'nv-poster';
+    posterImage.alt = '';
+    posterInput?.closest('.form-row')?.append(posterImage);
+
+    function showPoster() {
+        const chosen = posterInput?.files[0];
+        if (posterImage.src.startsWith('blob:')) URL.revokeObjectURL(posterImage.src);
+        // A new video does not keep the picture of the old one.
+        const url = chosen ? URL.createObjectURL(chosen) : (!upload && savedPoster) || '';
+        posterImage.src = url;
+        show(posterImage, Boolean(url));
+    }
+
     function setPoster(file) {
         if (!file || !posterInput) return;
         const files = new DataTransfer();
         files.items.add(file);
         posterInput.files = files.files;
+        showPoster();
     }
 
     function onState(next, detail) {
@@ -88,6 +105,7 @@ function setup(root) {
         preview.removeAttribute('src');
         preview.load();
         if (posterInput) posterInput.value = '';
+        showPoster();
         show($('panel'), false);
         show($('warning'), false);
         show(drop, true);
@@ -123,9 +141,10 @@ function setup(root) {
         const { playable, poster } = await inspectVideo(file);
         if (upload !== current) return; // removed meanwhile
         show(preview, playable);
-        show($('frame'), playable);
+        show(preview.nextElementSibling, playable);
         if (playable) {
-            setPoster(poster);
+            // Never replace a picture the editor has already chosen.
+            if (!posterInput?.files.length) setPoster(poster);
         } else {
             $('warning').textContent = NOT_PLAYABLE;
             show($('warning'), true);
@@ -144,12 +163,17 @@ function setup(root) {
     $('pause').addEventListener('click', () => upload.pause());
     $('resume').addEventListener('click', () => upload.start());
     $('cancel').addEventListener('click', reset);
-    $('frame').addEventListener('click', async () => {
-        const frame = await captureFrame(preview);
-        setPoster(frame);
-        $('frame').textContent = frame ? 'Preview picture updated' : 'Could not read this frame';
-        setTimeout(() => { $('frame').textContent = 'Use this frame as the preview picture'; }, 2000);
+    root.querySelectorAll('[data-nv-frame]').forEach((button) => {
+        const label = button.textContent;
+        button.addEventListener('click', async () => {
+            const frame = await captureFrame(button.previousElementSibling);
+            setPoster(frame);
+            button.textContent = frame ? 'The preview picture below was changed' : 'Could not read this frame';
+            setTimeout(() => { button.textContent = label; }, 2500);
+        });
     });
+    posterInput?.addEventListener('change', showPoster);
+    showPoster();
 
     const busy = () => root.isConnected && upload && !['idle', 'done'].includes(state);
     form.addEventListener('submit', (event) => {

@@ -137,7 +137,7 @@ const NewsModal = ({ visible, onCancel, onOk, initialValues, loading, serverErro
                 }
 
                 if (video?.uploadId) formData.append('video_upload', video.uploadId);
-                if (video?.uploadId && video.poster) formData.append('video_poster', video.poster);
+                if (video?.poster && !video.removed) formData.append('video_poster', video.poster);
                 if (video?.removed) formData.append('video_remove', 'true');
                 formData.append('video_use_as_cover', video?.useAsCover ? 'true' : 'false');
 

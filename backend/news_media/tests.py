@@ -197,6 +197,13 @@ class NewsApiTests(VideoTestCase):
         self.assertTrue(edit(video_use_as_cover='true').data['video']['use_as_cover'])
         self.assertTrue(edit(title='New').data['video']['use_as_cover'])
 
+        # A new picture alone replaces the old one and leaves the video as it is.
+        before = self.public()['video']
+        after = edit(video_poster=png('own.png')).data['video']
+        self.assertIn('own', after['poster'])
+        self.assertEqual((after['url'], after['use_as_cover']), (before['url'], True))
+        self.assertEqual(len(self.media_files()), 2)
+
         old_url = self.public()['video']['url']
         new = edit(video_upload=self.upload(fingerprint='f2').data['id']).data['video']
         self.assertNotEqual(new['url'], old_url)
